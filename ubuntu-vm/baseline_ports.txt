@@ -1,0 +1,7 @@
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                               
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*                                         
+LISTEN 0      4096       127.0.0.1:631       0.0.0.0:*                                         
+LISTEN 0      5            0.0.0.0:5901      0.0.0.0:*    users:(("Xtigervnc",pid=28793,fd=16))
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*                                         
+LISTEN 0      4096           [::1]:631          [::]:*                                         
+LISTEN 0      5               [::]:5901         [::]:*    users:(("Xtigervnc",pid=28793,fd=17))

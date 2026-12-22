@@ -1,0 +1,35 @@
+# --- secrets ---
+.streamlit/secrets.toml
+webhook_config.json
+telegram_state.json
+.env
+
+# --- python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- ML models / weights (not tracked, see README) ---
+models/
+results/
+results-mentor-7b/
+huggingface/
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.onnx
+
+# --- build artifacts ---
+VEIL_SOC_App.exe
+VEIL_SOC_App.spec
+*.spec
+build/
+dist/
+attacker-vm/vnc_lab_console
+
+# --- logs / runtime state ---
+*.log
+*.tmp

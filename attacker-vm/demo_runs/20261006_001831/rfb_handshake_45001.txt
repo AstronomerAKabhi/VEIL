@@ -1,0 +1,3 @@
+[10.73.191.204:45001] banner: b'RFB 003.008\n'
+[10.73.191.204:45001] CONFIRMED: RFB protocol detected
+[10.73.191.204:45001] advertised version: RFB 003.008

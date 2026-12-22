@@ -1,0 +1,9 @@
+{
+  "ports": [22, 53, 631, 5901],
+  "binaries": [
+    "/usr/sbin/sshd",
+    "/usr/lib/systemd/systemd-resolved",
+    "/usr/sbin/cupsd",
+    "/usr/bin/Xtigervnc"
+  ]
+}

@@ -1,0 +1,276 @@
+    PID    PPID COMMAND         EXE
+      1       0 systemd         -
+      2       0 kthreadd        -
+      3       2 pool_workqueue_ -
+      4       2 kworker/R-rcu_g -
+      5       2 kworker/R-sync_ -
+      6       2 kworker/R-kvfre -
+      7       2 kworker/R-slub_ -
+      8       2 kworker/R-netns -
+     10       2 kworker/0:0H-kb -
+     13       2 kworker/R-mm_pe -
+     14       2 ksoftirqd/0     -
+     15       2 rcu_preempt     -
+     16       2 rcu_exp_par_gp_ -
+     17       2 rcu_exp_gp_kthr -
+     18       2 migration/0     -
+     19       2 kprobe-optimize -
+     20       2 idle_inject/0   -
+     21       2 cpuhp/0         -
+     22       2 cpuhp/1         -
+     23       2 idle_inject/1   -
+     24       2 migration/1     -
+     25       2 ksoftirqd/1     -
+     26       2 kworker/1:0-mm_ -
+     28       2 cpuhp/2         -
+     29       2 idle_inject/2   -
+     30       2 migration/2     -
+     31       2 ksoftirqd/2     -
+     33       2 kworker/2:0H-kb -
+     34       2 cpuhp/3         -
+     35       2 idle_inject/3   -
+     36       2 migration/3     -
+     37       2 ksoftirqd/3     -
+     39       2 kworker/3:0H-kb -
+     40       2 kdevtmpfs       -
+     41       2 kworker/R-inet_ -
+     42       2 rcu_tasks_kthre -
+     43       2 rcu_tasks_rude_ -
+     44       2 kauditd         -
+     45       2 khungtaskd      -
+     46       2 oom_reaper      -
+     48       2 kworker/R-write -
+     51       2 kcompactd0      -
+     52       2 ksmd            -
+     53       2 khugepaged      -
+     54       2 kworker/R-kbloc -
+     55       2 kworker/R-blkcg -
+     56       2 kworker/R-kinte -
+     57       2 irq/9-acpi      -
+     59       2 kworker/R-tpm_d -
+     60       2 kworker/R-ata_s -
+     61       2 kworker/R-md_bi -
+     62       2 kworker/R-md_ll -
+     63       2 kworker/R-md_ll -
+     64       2 kworker/R-edac- -
+     65       2 kworker/R-devfr -
+     66       2 watchdogd       -
+     67       2 kworker/R-quota -
+     68       2 kswapd0         -
+     69       2 ecryptfs-kthrea -
+     70       2 kworker/R-kthro -
+     71       2 kworker/R-acpi_ -
+     73       2 scsi_eh_0       -
+     74       2 kworker/R-scsi_ -
+     75       2 scsi_eh_1       -
+     76       2 kworker/R-scsi_ -
+     79       2 kworker/2:1H    -
+     80       2 kworker/R-mld   -
+     81       2 kworker/R-ipv6_ -
+     82       2 kworker/R-kstrp -
+     85       2 kworker/u17:0-t -
+     97       2 kworker/R-charg -
+    287       2 kworker/0:1H-kb -
+    292       2 scsi_eh_2       -
+    293       2 kworker/R-scsi_ -
+    313       2 jbd2/sda2-8     -
+    314       2 kworker/R-ext4- -
+    323       2 kworker/3:1H-kb -
+    368       1 systemd-journal -
+    413       1 systemd-oomd    -
+    415       1 systemd-resolve -
+    417       1 systemd-udevd   -
+    423       2 psimon          -
+    510       2 irq/18-vmwgfx   -
+    511       2 kworker/R-ttm   -
+   1001       1 avahi-daemon    -
+   1004       1 chronyd-starter -
+   1008       1 dbus-daemon     -
+   1027       1 networkd-dispat -
+   1046       1 accounts-daemon -
+   1060       1 cron            -
+   1062       1 switcheroo-cont -
+   1068       1 systemd-logind  -
+   1119    1001 avahi-daemon    -
+   1173    1004 chronyd         -
+   1187       1 wpa_supplicant  -
+   1196    1173 chronyd         -
+   1351       1 cupsd           -
+   1365       1 unattended-upgr -
+   1408    1351 dbus            -
+   1422       1 gdm3            -
+   1616       1 rtkit-daemon    -
+   1655       1 cups-browsed    -
+   1822       1 colord          -
+   1856       1 upowerd         -
+   2227       2 kworker/u17:1-t -
+   2229       1 power-profiles- -
+   2424    1422 gdm-session-wor -
+   2512       1 systemd         -
+   2524    2512 (sd-pam)        -
+   2547    2512 dbus-daemon     /usr/bin/dbus-daemon
+   2548    2512 pipewire        /usr/bin/pipewire (deleted)
+   2552    2512 gnome-keyring-d /usr/bin/gnome-keyring-daemon
+   2554    2512 mpris-proxy     /usr/bin/mpris-proxy (deleted)
+   2556    2512 wireplumber     /usr/bin/wireplumber
+   2559    2512 pipewire        /usr/bin/pipewire (deleted)
+   2564    2512 pipewire-pulse  /usr/bin/pipewire (deleted)
+   2620    2424 gdm-wayland-ses /usr/libexec/gdm-wayland-session
+   2630    2620 gnome-session-i /usr/libexec/gnome-session-init-worker
+   2664    2512 xdg-document-po /usr/libexec/xdg-document-portal (deleted)
+   2692    2512 xdg-permission- /usr/libexec/xdg-permission-store (deleted)
+   2726    2664 fusermount3     -
+   2796    2512 gcr-ssh-agent   /usr/libexec/gcr-ssh-agent
+   2797    2512 gnome-session-c /usr/libexec/gnome-session-ctl
+   2798    2512 ssh-agent       -
+   2809    2512 gvfsd           /usr/libexec/gvfsd (deleted)
+   2822    2512 gvfsd-fuse      /usr/libexec/gvfsd-fuse (deleted)
+   2825    2512 gnome-session-s /usr/libexec/gnome-session-service
+   2841    2512 gnome-shell     /usr/bin/gnome-shell (deleted)
+   3007    2512 at-spi-bus-laun /usr/libexec/at-spi-bus-launcher
+   3023    3007 dbus-daemon     /usr/bin/dbus-daemon
+   3049    2512 at-spi2-registr /usr/libexec/at-spi2-registryd
+   3072    2512 gnome-shell-cal /usr/libexec/gnome-shell-calendar-server (deleted)
+   3082    2512 gjs             /usr/bin/gjs-console
+   3090    2512 ibus-daemon     /usr/bin/ibus-daemon
+   3099    2512 gsd-a11y-settin /usr/libexec/gsd-a11y-settings
+   3106    2512 gsd-color       /usr/libexec/gsd-color
+   3107    2512 gsd-datetime    /usr/libexec/gsd-datetime
+   3111    2512 gsd-housekeepin /usr/libexec/gsd-housekeeping
+   3112    2512 gsd-keyboard    /usr/libexec/gsd-keyboard
+   3116    2512 gsd-media-keys  /usr/libexec/gsd-media-keys
+   3128    2512 update-notifier /usr/bin/update-notifier
+   3131    2512 gsd-power       /usr/libexec/gsd-power
+   3132    2512 gsd-disk-utilit /usr/libexec/gsd-disk-utility-notify
+   3134    2512 gsd-print-notif /usr/libexec/gsd-print-notifications
+   3135    2512 gsd-rfkill      /usr/libexec/gsd-rfkill
+   3136    2512 gsd-screensaver /usr/libexec/gsd-screensaver-proxy
+   3138    2512 gsd-sharing     /usr/libexec/gsd-sharing
+   3143    2512 gsd-smartcard   /usr/libexec/gsd-smartcard
+   3153    2512 evolution-alarm /usr/libexec/evolution-data-server/evolution-alarm-notify
+   3167    2512 gsd-sound       /usr/libexec/gsd-sound
+   3176    2512 gsd-usb-protect /usr/libexec/gsd-usb-protection
+   3196    2512 gsd-wwan        /usr/libexec/gsd-wwan
+   3246    3090 ibus-dconf      /usr/libexec/ibus-dconf
+   3254    3090 ibus-extension- /usr/libexec/ibus-extension-gtk3
+   3262    2512 ibus-portal     /usr/libexec/ibus-portal
+   3280    2512 evolution-sourc /usr/libexec/evolution-source-registry
+   3302    2512 gjs             /usr/bin/gjs-console
+   3306    2512 gsd-printer     /usr/libexec/gsd-printer
+   3323    2512 localsearch-3   /usr/libexec/localsearch-3
+   3326       1 geoclue         -
+   3340    2512 xdg-desktop-por /usr/libexec/xdg-desktop-portal (deleted)
+   3344    2512 gvfs-udisks2-vo /usr/libexec/gvfs-udisks2-volume-monitor (deleted)
+   3370    2512 xdg-desktop-por /usr/libexec/xdg-desktop-portal-gnome
+   3372    2512 gvfs-goa-volume /usr/libexec/gvfs-goa-volume-monitor (deleted)
+   3383    2512 goa-daemon      /usr/libexec/goa-daemon
+   3401    2512 goa-identity-se /usr/libexec/goa-identity-service
+   3410    2512 gvfs-gphoto2-vo /usr/libexec/gvfs-gphoto2-volume-monitor (deleted)
+   3417    2512 evolution-calen /usr/libexec/evolution-calendar-factory
+   3418    2512 gvfs-afc-volume /usr/libexec/gvfs-afc-volume-monitor (deleted)
+   3427    2512 gvfs-mtp-volume /usr/libexec/gvfs-mtp-volume-monitor (deleted)
+   3450    2512 evolution-addre /usr/libexec/evolution-addressbook-factory
+   3465    3090 ibus-engine-sim /usr/libexec/ibus-engine-simple
+   3628    2512 gvfsd-metadata  /usr/libexec/gvfsd-metadata (deleted)
+   3698    2512 dconf-service   /usr/libexec/dconf-service
+   3739    2809 gvfsd-trash     /usr/libexec/gvfsd-trash (deleted)
+   3792    2512 xdg-desktop-por /usr/libexec/xdg-desktop-portal-gtk
+   3876    2512 user-session-he /snap/snapd-desktop-integration/391/usr/bin/user-session-helper
+   3953    3876 snapd-desktop-i /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+   4048    2512 ptyxis          /usr/bin/ptyxis
+   4055    4048 ptyxis-agent    /usr/libexec/ptyxis-agent
+   4081    2841 Xwayland        /usr/bin/Xwayland
+   4086    2512 gsd-xsettings   /usr/libexec/gsd-xsettings
+   4091    2841 mutter-x11-fram /usr/libexec/mutter-x11-frames (deleted)
+   4141    2512 ibus-x11        /usr/libexec/ibus-x11
+   9173       1 rsyslogd        -
+   9779       1 snapd           -
+  11132       2 kworker/u16:9-f -
+  13891       1 fwupd           -
+  14262       1 polkitd         -
+  14290       1 ModemManager    -
+  14679       1 udisksd         -
+  14968       1 NetworkManager  -
+  20038    4055 bash            /usr/bin/bash
+  20059    2841 firefox         /snap/firefox/8763/usr/lib/firefox/firefox
+  20073       2 kworker/2:0-mm_ -
+  20154    2512 crashhelper     /snap/firefox/8763/usr/lib/firefox/crashhelper
+  20254   20059 forkserver      /snap/firefox/8763/usr/lib/firefox/firefox
+  20257   20254 Socket Process  /snap/firefox/8763/usr/lib/firefox/firefox
+  20276   20254 WebExtensions   /snap/firefox/8763/usr/lib/firefox/firefox
+  20286   20254 RDD Process     /snap/firefox/8763/usr/lib/firefox/firefox
+  20328   20254 Privileged Cont /snap/firefox/8763/usr/lib/firefox/firefox
+  20365    2512 snap            /snap/snapd/28254/usr/lib/snapd/snapd
+  20815   20254 Utility Process /snap/firefox/8763/usr/lib/firefox/firefox
+  22035       2 kworker/1:1H-kb -
+  22534    2512 hermes          /home/ubuntu/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3.14
+  22806    4055 bash            /usr/bin/bash
+  22816       2 kworker/1:0H    -
+  22859       2 kworker/0:1-eve -
+  22975   22806 hermes          /home/ubuntu/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3.14
+  23375   20254 Isolated Web Co /snap/firefox/8763/usr/lib/firefox/firefox
+  23480   20254 Web Content     /snap/firefox/8763/usr/lib/firefox/firefox
+  23492   20254 Web Content     /snap/firefox/8763/usr/lib/firefox/firefox
+  23544   20254 Web Content     /snap/firefox/8763/usr/lib/firefox/firefox
+  24092       2 kworker/u16:2-e -
+  25082       2 kworker/3:2-eve -
+  25524    2841 gjs             /usr/bin/gjs-console
+  25647       2 kworker/2:1-mm_ -
+  25653       2 kworker/0:0-eve -
+  25829    4055 bash            /usr/bin/bash
+  25883       2 kworker/u16:1-e -
+  25884       2 kworker/u16:3-e -
+  26100       2 kworker/3:0-cgr -
+  26143       1 packagekitd     -
+  26339       2 kworker/1:1-eve -
+  26375       2 kworker/u16:4-f -
+  27733       2 kworker/1:2H-kb -
+  27924       2 psimon          -
+  28262       2 kworker/0:2-cgr -
+  28792    2512 tigervncserver  /usr/bin/perl
+  28793   28792 Xtigervnc       /usr/bin/Xtigervnc
+  28797   28792 xfce4-session   /usr/bin/xfce4-session
+  28800    2512 dbus-launch     /usr/bin/dbus-launch
+  28801    2512 dbus-daemon     /usr/bin/dbus-daemon
+  28823    2512 at-spi-bus-laun /usr/libexec/at-spi-bus-launcher
+  28830   28823 dbus-daemon     /usr/bin/dbus-daemon
+  28832    2512 gvfsd           /usr/libexec/gvfsd
+  28843    2512 xfconfd         /usr/lib/x86_64-linux-gnu/xfce4/xfconf/xfconfd
+  28850    2512 at-spi2-registr /usr/libexec/at-spi2-registryd
+  28856    2512 ssh-agent       -
+  28874    2512 gpg-agent       -
+  28879   28797 xfsettingsd     /usr/bin/xfsettingsd
+  28880   28797 xfce4-panel     /usr/bin/xfce4-panel
+  28881   28797 Thunar          /usr/bin/thunar
+  28914    2512 dconf-service   /usr/libexec/dconf-service
+  28944    2512 gvfsd-metadata  /usr/libexec/gvfsd-metadata
+  28989   28797 localsearch-3   /usr/libexec/localsearch-3
+  29001   28797 agent           /usr/libexec/geoclue-2.0/demos/agent
+  29021   28797 xiccd           /usr/bin/xiccd
+  29066   28797 evolution-alarm /usr/libexec/evolution-data-server/evolution-alarm-notify
+  29079    2512 xfconfd         /usr/lib/x86_64-linux-gnu/xfce4/xfconf/xfconfd
+  29117    2512 gvfs-udisks2-vo /usr/libexec/gvfs-udisks2-volume-monitor
+  29123    2512 evolution-sourc /usr/libexec/evolution-source-registry
+  29156    2512 goa-daemon      /usr/libexec/goa-daemon
+  29163    2512 gvfs-goa-volume /usr/libexec/gvfs-goa-volume-monitor
+  29174    2512 goa-identity-se /usr/libexec/goa-identity-service
+  29185    2512 evolution-calen /usr/libexec/evolution-calendar-factory
+  29195       2 kworker/2:2-eve -
+  29205    2512 gvfs-gphoto2-vo /usr/libexec/gvfs-gphoto2-volume-monitor
+  29218    2512 evolution-addre /usr/libexec/evolution-addressbook-factory
+  29220    2512 gvfs-afc-volume /usr/libexec/gvfs-afc-volume-monitor
+  29237    2512 gvfs-mtp-volume /usr/libexec/gvfs-mtp-volume-monitor
+  29385       2 kworker/1:3H    -
+  29448       2 kworker/3:1     -
+  29452    2841 bwrap           /usr/bin/bwrap
+  29453   29452 bwrap           /usr/bin/bwrap
+  29454   29453 glycin-svg      /usr/libexec/glycin-loaders/2+/glycin-svg
+  29459    2841 bwrap           /usr/bin/bwrap
+  29466   29459 bwrap           /usr/bin/bwrap
+  29467   29466 glycin-image-rs /usr/libexec/glycin-loaders/2+/glycin-image-rs
+  29555   22975 bash            /usr/bin/bash
+  29564   28989 localsearch-ext /usr/libexec/localsearch-extractor-3
+  29565   29555 bash            /usr/bin/bash
+  29567   29565 bash            /usr/bin/bash
+  29568   29567 ps              /usr/bin/ps
+  29569   29565 tee             /usr/lib/cargo/bin/coreutils/tee

@@ -1,0 +1,20 @@
+#!/bin/sh
+# XFCE session for TigerVNC. Forces a real X11 session: the host GNOME session
+# leaks WAYLAND_DISPLAY / XDG_SESSION_TYPE=wayland into child processes, which
+# makes xfdesktop / xfce4-panel / xfwm4 try the Wayland layer-shell and fail to
+# draw (leaving a black framebuffer). Clear those and force X11 backends.
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+unset WAYLAND_DISPLAY
+unset WAYLAND_SOCKET
+unset QT_QPA_PLATFORM
+unset QT_QPA_PLATFORMTHEME
+unset QT_IM_MODULES
+unset QT_IM_MODULE
+unset GNOME_SETUP_DISPLAY
+export XDG_SESSION_TYPE=x11
+export XDG_CURRENT_DESKTOP=XFCE
+export GDK_BACKEND=x11
+export QT_QPA_PLATFORM=xcb
+export DESKTOP_SESSION=xfce
+exec dbus-launch --exit-with-session startxfce4

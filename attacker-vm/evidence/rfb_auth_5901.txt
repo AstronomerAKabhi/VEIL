@@ -1,0 +1,4 @@
+[10.73.191.204:5901] server banner: b'RFB 003.008\n'
+[10.73.191.204:5901] offered security types: ['19 (VeNCrypt)', '2 (VNC-Auth)']
+[10.73.191.204:5901] challenge (16B): 3ce5e9b85ddc4f84a6e9008284e9a5fc
+[10.73.191.204:5901] AUTH SUCCESS: password accepted (status=0)

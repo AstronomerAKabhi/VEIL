@@ -1,0 +1,250 @@
+================================================================================
+VEIL — VNC Endpoint Invariant Logic
+Project features and component reference
+================================================================================
+
+WHAT THIS IS
+  A defensive-security research lab running on isolated VirtualBox VMs (an Ubuntu
+  "victim" endpoint and a Kali "attacker"). It deliberately runs a legitimate VNC
+  server AND a disguised hidden VNC server at the same time, so an endpoint
+  detector can be built and tested against real, local evidence — then remediated.
+
+  Nothing here is exposed to a production or public network. All activity stays on
+  the isolated host-only/internal lab network.
+
+ENVIRONMENT
+  - Ubuntu 26.04.1 LTS (Python 3.14), TigerVNC 1.15.0, XFCE, dbus-x11.
+  - TigerVNC config directory: ~/.config/tigervnc/  (1.15.0 vncUserDir; ~/.vnc is legacy)
+  - VNC password for both servers: labpass1 (throwaway lab credential, mode-600 file)
+  - VM IP and ports are discovered at runtime; nothing hardcodes an IP address.
+
+
+--------------------------------------------------------------------------------
+QUICK START
+--------------------------------------------------------------------------------
+  Double-click "VNC Lab — Run All" on the desktop, or from a terminal:
+
+      cd ~/vnc-project
+      ./run_all.sh                # prompts for the Windows SOC IP (blank = skip)
+      ./run_all.sh 192.168.1.50   # or pass the Windows IP directly
+
+  Individual components:
+
+      python3 detector/detect.py          # run the detector (prints VEIL banner + JSON)
+      python3 detector/verify_log.py      # verify the findings hash chain
+      python3 detector/honeypot.py        # start the fake VNC server on 5900
+      python3 detector/healer.py          # interactive remediation of the latest finding
+      python3 veil_agent.py <windows_ip>  # connect the outbound agent to the SOC dashboard
+      bash demo_setup.sh                  # (re)start the VNC lab: legit + hidden servers
+
+
+--------------------------------------------------------------------------------
+THE TWO VNC SERVERS (the test fixture)
+--------------------------------------------------------------------------------
+  1) LEGITIMATE
+       process : Xtigervnc
+       binary  : /usr/bin/Xtigervnc
+       display : :2      (display :1 is taken by the desktop's Xwayland)
+       port    : 5901    (0.0.0.0, reachable on the lab network)
+       desktop : "Ubuntu:2 (ubuntu)"   1280x800   XFCE session
+
+  2) HIDDEN / DISGUISED
+       process : kworker            <-- masquerades as a Linux kernel thread
+       binary  : /usr/local/bin/kworker  (a copy of /usr/bin/Xtigervnc)
+       display : :5
+       port    : 45001
+       desktop : "ubuntu@Ubuntu"    1024x768    XFCE session
+
+  The disguise is the point of the research: a process named "kworker" that owns a
+  listening socket violates kernel-thread invariants (kernel threads have no
+  network stack, no executable, and PPID 2).
+
+
+--------------------------------------------------------------------------------
+detector/detect.py — ENDPOINT DETECTOR (Python 3 standard library only)
+--------------------------------------------------------------------------------
+  Runs unprivileged. Reads /proc/net/tcp{,6} directly (no ss, no psutil) and maps
+  listening-socket inodes to PIDs via /proc/<pid>/fd. Emits JSON Lines to stdout and
+  appends each finding to detector/findings.jsonl.
+
+  CHECK A  (HIGH) — Kernel-thread masquerade
+    A process whose name matches a kernel-thread pattern (kworker, ksoftirqd,
+    migration, rcu_*, kthreadd, kblockd, kauditd, kswapd) owns a listening socket.
+    Evidence includes the real executable path and the parent PID.
+
+  CHECK B  (MEDIUM) — VNC server on a non-allowlisted port
+    A process named Xtigervnc/Xvnc/x11vnc/vncserver listens on a port that is not
+    in detector/allowlist.json.
+
+  CHECK D  (HIGH) — File Integrity Monitoring (FIM)
+    SHA-256 of ~/.ssh/authorized_keys and /etc/crontab is compared with the stored
+    baseline in detector/fim_baseline.json. The baseline is created on the first run
+    (no finding then); any later change emits a HIGH finding. Missing files hash to
+    None and are handled gracefully.
+
+  TAMPER-EVIDENT LOGGING
+    Every finding carries "previous_hash" = SHA-256 of the previous line's raw text
+    ("GENESIS" for the first line), forming a mini-blockchain. Editing or deleting a
+    line breaks the chain, which detector/verify_log.py detects.
+
+  TELEGRAM ALERTING
+    For every HIGH finding, detect.py sends a Telegram message through the Bot API
+    (POST https://api.telegram.org/bot<token>/sendMessage) using the bot_token and
+    chat_id in detector/webhook_config.json. The message is "🚨 HIGH SEVERITY ALERT"
+    plus Process/PID/Port/Evidence/MITRE tag (HTML parse mode). Missing/empty config =
+    silent skip; a failed delivery (no internet, bad token) prints a warning to
+    stderr but never crashes the detector.
+
+  GEOIP ENRICHMENT
+    If a finding ever carries an "ip"/"remote_ip" field, emit() adds a "geoip" field
+    (see detector/utils.py). Current findings have no remote IP, so this is a
+    placeholder for a future ESTABLISHED-connection check.
+
+  VEIL BANNER
+    On start it prints a cyan ASCII "VEIL" logo + "VNC Endpoint Invariant Logic",
+    then a green "[*] Starting Endpoint Analysis..." line, then the JSON findings.
+
+
+--------------------------------------------------------------------------------
+detector/verify_log.py — HASH-CHAIN VERIFIER
+--------------------------------------------------------------------------------
+  Reads findings.jsonl line by line, checks each line's previous_hash against the
+  SHA-256 of the prior line. Prints "[SUCCESS] Log integrity verified. N records
+  checked." (exit 0) or "[ERROR] Tampering detected at line N!" (exit 1).
+
+
+--------------------------------------------------------------------------------
+detector/honeypot.py — FAKE VNC SERVER / DECEPTION LAYER
+--------------------------------------------------------------------------------
+  Listens on 0.0.0.0:5900 and mimics a real VNC server through the full RFB
+  handshake (server greeting, VncAuth security type, 16-byte challenge, accept ANY
+  password, send ServerInit) before dropping the connection.
+
+  - Logs every connection to ~/vnc-project/honeypot.log (UTC timestamps) as
+        [HONEYPOT] Connection from <ip> (<geoip>) [attacker]
+  - GeoIP-enriches the source IP (private -> "Private Lab Network").
+  - Auto-detects the VM's local IPs and prints the exact vncviewer command to run
+    from the attacker VM.
+  - Optionally tags the real attacker IP (prompted at startup, or blank to skip).
+  - Threaded, so it handles concurrent connections.
+
+
+--------------------------------------------------------------------------------
+detector/healer.py — HUMAN-IN-THE-LOOP REMEDIATION
+--------------------------------------------------------------------------------
+  Reads the latest finding from findings.jsonl. If it is a HIGH Check A or Check D:
+  prints the finding details, then asks
+        [?] Execute automated remediation (SIGKILL)? [y/N]
+  - "y" + Check A  -> os.kill(pid, SIGKILL), logs "[SUCCESS] Terminated PID ..."
+                      to response.log, prints "Endpoint is healed."
+  - "n"            -> "[ABORT] Remediation cancelled by user." (process untouched)
+  - Check D        -> file-integrity finding: no process to kill, so it aborts.
+  Graceful edge cases: already-dead PID, permission denied, missing findings file,
+  no stdin (EOF -> abort, never kills without explicit consent).
+
+
+--------------------------------------------------------------------------------
+detector/utils.py — SHARED GEOIP HELPER
+--------------------------------------------------------------------------------
+  get_geoip(ip):
+    - private / loopback / link-local / reserved -> "Private Lab Network" (no network call)
+    - public -> http://ip-api.com/json/<ip> (2s timeout) -> "City, Country"
+    - any failure (offline, bad IP, API error) -> "Unknown"
+
+
+--------------------------------------------------------------------------------
+veil_agent.py — OUTBOUND WEBSOCKET TELEMETRY AGENT
+--------------------------------------------------------------------------------
+  Replaces inbound SSH with an outbound-only connection to the Windows SOC
+  dashboard: connects to ws://<windows_ip>:8765 and answers three FIXED commands
+  (it does NOT execute arbitrary commands):
+
+      ping  -> replies "pong"
+      logs  -> replies the last 30 lines of test-log.md
+      scan  -> runs `python3 detector/detect.py`, then replies findings.jsonl
+
+  Reconnects automatically every 5s: "[AGENT] Connection lost. Reconnecting in 5s...".
+  Missing findings.jsonl / test-log.md are reported, not fatal.
+  Requires the `websockets` package (python3-websockets).
+
+
+--------------------------------------------------------------------------------
+run_all.sh + run_all.desktop — ONE-CLICK FULL PIPELINE
+--------------------------------------------------------------------------------
+  run_all.sh runs, in order:
+      1/5  demo_setup.sh        start the VNC lab (legit 5901 + hidden kworker 45001)
+      2/5  detector/detect.py   scan for the hidden server
+      3/5  honeypot             start the fake VNC server on 5900 (background)
+      4/5  verify_log.py        verify the findings hash chain
+      5/5  veil_agent.py        prompt for the Windows SOC IP, then start the agent
+  The agent runs detached (setsid) with output in ./veil_agent.log; a previous agent
+  is stopped first. The healer is intentionally NOT auto-run (it needs consent).
+
+  run_all.desktop is the double-click launcher (Ptyxis terminal, metadata::trusted).
+
+
+--------------------------------------------------------------------------------
+SUPPORTING FILES
+--------------------------------------------------------------------------------
+  demo_setup.sh        Idempotent (re)start of the VNC lab: checks prerequisites,
+                       stops old :2/:5 servers, starts legit + hidden, renders an
+                       XFCE desktop on :5, then verifies both framebuffers.
+  rfb_probe.py         Pure-Python RFB client with inline DES VncAuth; proves a
+                       framebuffer is NON-BLACK (prints byte counts).
+  xstartup             XFCE session script that unsets the host's Wayland variables
+                       and forces X11 backends (fixes the black-screen issue).
+  logrun.sh            Helper: runs a command and appends the timestamped command +
+                       output to test-log.md.
+
+  detector/allowlist.json     Known-good ports (22, 53, 631, 5901) and binaries
+                             (sshd, systemd-resolved, cupsd, Xtigervnc).
+  detector/fim_baseline.json  FIM baseline hashes for /etc/crontab and
+                             ~/.ssh/authorized_keys.
+  detector/webhook_config.json Telegram bot_token + chat_id (placeholders until real ones are added).
+
+  LOGS / BASELINES
+    test-log.md              append-only chronological log of every command + result
+    findings.jsonl           hash-chained detector output (JSON Lines)
+    baseline_ports.txt       listening sockets captured BEFORE the hidden server
+    baseline_processes.txt   process tree (real binary paths) captured before it
+    honeypot.log             honeypot connection log
+    response.log             healer remediation log
+    veil_agent.log           agent connection log
+
+
+--------------------------------------------------------------------------------
+SECURITY NOTES
+--------------------------------------------------------------------------------
+  - Isolated lab only: do not port-forward or expose 5900/5901/45001 or the agent
+    WebSocket (ws:// is plaintext, no auth) beyond the VirtualBox internal network.
+  - The healer only kills after explicit "y" confirmation (human-in-the-loop) —
+    this prevents an automated/hallucinated action from killing a critical process.
+  - The agent implements only three fixed commands; do not extend it into arbitrary
+    command execution.
+  - labpass1 is a throwaway lab credential, not a secret to reuse anywhere.
+
+
+--------------------------------------------------------------------------------
+KNOWN GAPS
+--------------------------------------------------------------------------------
+  - The ai/ pipeline (prepare_dataset.py, train_finetune.py, run_inference.py,
+    dataset.json) is NOT present — it was lost in a VM reset and has not been
+    recreated.
+  - GeoIP enrichment in detect.py is a placeholder: no current finding carries a
+    remote IP, so the "geoip" field is not emitted yet.
+  - run_all.sh leaves the healer for a separate interactive step by design.
+
+
+--------------------------------------------------------------------------------
+LAST VERIFIED — 2026-11-07 (UTC)
+--------------------------------------------------------------------------------
+  Static: all Python files compile; all shell scripts pass syntax checks; all JSON
+  configs parse; run_all.desktop validates and is trusted.
+  Runtime: legit VNC on 5901 + hidden kworker on 45001 + honeypot on 5900 all
+  listening; detect.py emits Check A and verify_log reports SUCCESS; healer aborts
+  on "n" and leaves the process alive; honeypot completes the RFB handshake and
+  logs "Private Lab Network"; rfb_probe shows a NON-BLACK framebuffer; the agent
+  prints its usage and reconnects.
+  Repaired during this check: findings.jsonl had 485 trailing NUL bytes from an
+  unclean shutdown; they were truncated and the hash chain verifies clean again.
+================================================================================

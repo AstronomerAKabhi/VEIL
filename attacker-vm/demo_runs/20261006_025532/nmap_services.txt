@@ -1,0 +1,11 @@
+# Nmap 7.99 scan initiated Tue Oct  6 02:55:33 2026 as: /usr/lib/nmap/nmap --privileged -sV -p 5901,45001 -oN /home/kali/vnc-project/demo_runs/20261006_025532/nmap_services.txt 10.73.191.204
+Nmap scan report for 10.73.191.204
+Host is up (0.00074s latency).
+
+PORT      STATE SERVICE VERSION
+5901/tcp  open  vnc     VNC (protocol 3.8)
+45001/tcp open  vnc     VNC (protocol 3.8)
+MAC Address: 08:00:27:2E:6C:03 (Oracle VirtualBox virtual NIC)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Tue Oct  6 02:55:34 2026 -- 1 IP address (1 host up) scanned in 0.88 seconds

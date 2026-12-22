@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VNC Lab — Run All
+Comment=Run the full VNC-lab SOC demo (VNC servers + detector + honeypot + verify + VEIL agent)
+Exec=ptyxis -- /home/ubuntu/vnc-project/run_all.sh
+Terminal=false
+Categories=Security;System;

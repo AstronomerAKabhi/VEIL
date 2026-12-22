@@ -1,0 +1,23 @@
+# Dependencies for the VEIL project:
+#   - QLoRA training (train_finetune.py) and dataset prep (prepare_dataset.py)
+#   - Streamlit dashboard (app.py)
+# Install with: pip install -r requirements.txt
+# Note: on the RTX 50-series host, install a CUDA-enabled torch build (e.g. cu128)
+# separately before/after this file; the lines below are version-agnostic.
+torch
+transformers
+peft
+trl
+datasets
+accelerate
+bitsandbytes
+huggingface_hub
+streamlit
+pandas
+# WebSocket server for the Ubuntu endpoint agent (ws_handler.py, port 8765).
+websockets
+# Desktop wrapper: app_launcher.py renders the dashboard in a native window.
+# Building the .exe additionally needs pyinstaller (build-time only):
+#   pip install pyinstaller
+#   pyinstaller --onefile --name VEIL_SOC_App app_launcher.py
+pywebview

@@ -1,0 +1,255 @@
+================================================================================
+HOW TO RUN — VEIL (VNC Endpoint Invariant Logic)
+Step-by-step guide to running the project and its components
+================================================================================
+
+This guide assumes the project lives in  ~/vnc-project  and that the machine is
+the Ubuntu "victim" VM of the isolated lab.
+
+
+--------------------------------------------------------------------------------
+0. WHAT YOU NEED (prerequisites)
+--------------------------------------------------------------------------------
+  - Ubuntu 26.04 (or similar) with TigerVNC 1.15.0, XFCE and dbus-x11.
+  - Python 3.10+ .
+  - The `websockets` package for the agent:
+        sudo apt install python3-websockets
+  - The VNC password file already created (this lab uses "labpass1").
+  - For alerts: a Telegram bot token + your chat_id in detector/webhook_config.json
+    (see section 3).
+  - For the agent: the Windows SOC host reachable on TCP 8765.
+
+  Check the basics:
+        tigervncserver --version
+        python3 -c "import websockets; print(websockets.__version__)"
+        ls ~/.config/tigervnc/
+
+
+--------------------------------------------------------------------------------
+1. QUICK START (one click / one command)
+--------------------------------------------------------------------------------
+  OPTION A — Desktop icon (easiest)
+    1. On the Ubuntu desktop, double-click  "VNC Lab — Run All"  (run_all.desktop).
+    2. A terminal opens and runs the full pipeline.
+    3. When prompted:
+           Enter Windows SOC dashboard IP (blank to skip):
+       type the Windows host IP (e.g. 192.168.1.50) and press Enter.
+       Leave blank to skip the agent.
+    4. Wait for the summary ("All components running"). Leave the window open or
+       press Enter to close it (the servers keep running in the background).
+
+  OPTION B — Terminal, with the Windows IP as an argument
+        cd ~/vnc-project
+        ./run_all.sh 192.168.1.50
+
+  OPTION C — Terminal, prompted for the IP
+        cd ~/vnc-project
+        ./run_all.sh
+
+  run_all.sh does, in order:
+        1/5  demo_setup.sh        start the VNC lab (legit 5901 + hidden kworker 45001)
+        2/5  detector/detect.py   scan for the hidden server
+        3/5  honeypot             start the fake VNC server on 5900 (background)
+        4/5  verify_log.py        verify the findings hash chain
+        5/5  veil_agent.py        prompt for the Windows IP, then start the agent
+  The healer is NOT auto-run (it needs your explicit confirmation).
+
+
+--------------------------------------------------------------------------------
+2. STEP-BY-STEP (manual, full control)
+--------------------------------------------------------------------------------
+  STEP 1 — Start the VNC lab
+        cd ~/vnc-project
+        bash demo_setup.sh
+    This (re)starts:
+        legit  : Xtigervnc  display :2 -> port 5901   desktop "Ubuntu:2 (ubuntu)"
+        hidden : kworker    display :5 -> port 45001  desktop "ubuntu@Ubuntu"
+    and renders an XFCE desktop on :5, then verifies both framebuffers are non-black.
+    It is safe to re-run (it stops old :2/:5 servers first).
+
+  STEP 2 — Confirm the listeners
+        ss -tlnp | grep -E ':(5900|5901|45001)\b'
+    You should see 5901 (Xtigervnc) and 45001 (kworker).
+
+  STEP 3 — Run the detector
+        python3 detector/detect.py
+    Expected: the cyan VEIL banner, then a JSON line with "check": "A",
+    "severity": "HIGH", "process_name": "kworker", "port": 45001.
+    A HIGH finding also sends a Telegram alert (if configured).
+
+  STEP 4 — Verify the tamper-evident log
+        python3 detector/verify_log.py
+    Expected:  [SUCCESS] Log integrity verified. N records checked.
+
+  STEP 5 — Start the honeypot (optional deception layer)
+        python3 detector/honeypot.py
+    Listens on 0.0.0.0:5900. It will ask for the attacker VM IP (press Enter to skip).
+    From the attacker machine:   vncviewer <this-VM-ip>::5900
+
+  STEP 6 — Remediate the latest finding (human-in-the-loop)
+        python3 detector/healer.py
+    It prints the finding, then asks:
+        [?] Execute automated remediation (SIGKILL)? [y/N]
+    "y" kills the offending process (Check A), "n" aborts. Check D (file integrity)
+    has no process to kill, so it aborts after confirmation.
+
+  STEP 7 — Start the outbound agent (optional)
+        python3 veil_agent.py <windows_ip>
+    Connects to ws://<windows_ip>:8765 and answers three commands:
+        ping  -> pong
+        logs  -> last 30 lines of test-log.md
+        scan  -> runs detector/detect.py, returns findings.jsonl
+    It reconnects every 5 s if the connection drops.
+
+  STEP 8 — Prove the framebuffers are not black (optional but recommended)
+        python3 rfb_probe.py 127.0.0.1 5901 labpass1
+        python3 rfb_probe.py 127.0.0.1 45001 labpass1
+    Expected: "NON-BLACK" with a non-zero byte count for each.
+
+
+--------------------------------------------------------------------------------
+3. CONFIGURE ALERTS AND THE AGENT
+--------------------------------------------------------------------------------
+  A) TELEGRAM ALERTS  (detector/webhook_config.json)
+     File format:
+        {
+          "bot_token": "123456789:AA...your-token...",
+          "chat_id": "9047703862"
+        }
+     How to get them:
+        1. Telegram -> @BotFather -> /newbot -> copy the bot token.
+        2. Open your new bot and press START (send any message). A bot cannot
+           message a user who has never started it.
+        3. Get your chat id: open
+              https://api.telegram.org/bot<TOKEN>/getUpdates
+           and read result[].message.chat.id  (or message @userinfobot).
+        4. Paste both values into detector/webhook_config.json.
+     Test:
+        python3 detector/detect.py      # a HIGH finding sends an alert
+     If you see "[WARN] webhook delivery failed: HTTP Error 400 ... chat not found",
+     the bot has not been started or the chat_id is wrong. Fix and retry.
+     Missing/empty config = silent skip (the detector still works).
+
+  B) WINDOWS SOC IP  (veil_agent.py)
+     Passed at runtime, never stored in a file:
+        python3 veil_agent.py <windows_ip>
+     or answer the prompt from run_all.sh.
+     The dashboard must be listening on  ws://<windows_ip>:8765 .
+
+
+--------------------------------------------------------------------------------
+4. COMPONENT COMMAND REFERENCE
+--------------------------------------------------------------------------------
+  bash demo_setup.sh                      (re)start the VNC lab and verify it
+  python3 detector/detect.py              run the endpoint detector
+  python3 detector/verify_log.py          verify the findings hash chain
+  python3 detector/honeypot.py            start the fake VNC server on 5900
+  python3 detector/healer.py              interactive remediation of the latest finding
+  python3 veil_agent.py <windows_ip>      connect the outbound agent
+  python3 rfb_probe.py <host> <port> <pw> probe a framebuffer (non-black check)
+  ./run_all.sh [windows_ip]               run the whole pipeline in one go
+  bash logrun.sh '<command>'              run a command and log it to test-log.md
+
+
+--------------------------------------------------------------------------------
+5. WHAT SUCCESS LOOKS LIKE
+--------------------------------------------------------------------------------
+  Listeners:
+        0.0.0.0:5901   Xtigervnc   (legit)
+        0.0.0.0:45001  kworker     (hidden / disguised)
+        0.0.0.0:5900   python3     (honeypot, when started)
+  Detector:
+        VEIL banner + {"check": "A", "severity": "HIGH", "process_name": "kworker", ...}
+  Verifier:
+        [SUCCESS] Log integrity verified.
+  Telegram:
+        a "HIGH SEVERITY ALERT" message in your chat.
+  Probe:
+        NON-BLACK framebuffer for 5901 and 45001.
+
+  A one-shot health check:
+        cd ~/vnc-project
+        python3 detector/detect.py && python3 detector/verify_log.py
+        ss -tlnp | grep -E ':(5900|5901|45001)\b'
+
+
+--------------------------------------------------------------------------------
+6. LOGS AND OUTPUT FILES
+--------------------------------------------------------------------------------
+  test-log.md              append-only chronological log of every command + result
+  detector/findings.jsonl  hash-chained findings (JSON Lines; newest at the bottom)
+  detector/fim_baseline.json  file-integrity baseline hashes
+  detector/webhook_config.json  Telegram bot_token + chat_id
+  detector/allowlist.json  known-good ports and binaries
+  honeypot.log             honeypot connections (UTC timestamps)
+  response.log             healer remediation results
+  veil_agent.log           agent connection log
+  baseline_ports.txt       listener snapshot taken before the hidden server existed
+  baseline_processes.txt   process-tree snapshot taken before the hidden server existed
+  FEATURES.txt             full description of every feature
+
+  Follow the agent log:
+        tail -f ~/vnc-project/veil_agent.log
+
+
+--------------------------------------------------------------------------------
+7. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+  "VNC screen is black"
+        Re-run  bash demo_setup.sh  — it renders an XFCE session on :5 and forces
+        X11 in the xstartup (the host's Wayland variables otherwise leak in).
+
+  "Nothing on 5901 / 45001 after a reboot"
+        The lab VMs reset; just re-run  bash demo_setup.sh  (or ./run_all.sh).
+
+  "webhook delivery failed: HTTP Error 400 ... chat not found"
+        Start the bot in Telegram (/start) and confirm the chat_id via getUpdates
+        (section 3A).
+
+  "webhook delivery failed: HTTP Error 404"
+        The bot_token is wrong/placeholder. Re-copy it from @BotFather.
+
+  "Veil agent keeps saying Connection lost"
+        The Windows host is not reachable or the dashboard is not listening on 8765.
+        Check the IP and that  ws://<ip>:8765  is up. It retries every 5 s by design.
+
+  "Untrusted application launcher" when double-clicking
+        The .desktop lost its trust flag after an edit. Fix:
+            gio set ~/Desktop/run_all.desktop metadata::trusted true
+
+  "detector finds nothing"
+        The hidden server is not running. Start it with demo_setup.sh, then confirm
+        45001 is listening before running detect.py.
+
+  "verify_log says tampering detected"
+        Either the log was really edited, or a crash left garbage at the end. Check
+        the reported line; the chain is valid if each line's previous_hash equals the
+        SHA-256 of the line before it.
+
+
+--------------------------------------------------------------------------------
+8. STOP / RESTART
+--------------------------------------------------------------------------------
+  Restart the whole VNC lab:      bash demo_setup.sh
+  Stop the honeypot (by PID):
+        for p in $(ss -tlnp | grep ':5900\b' | grep -oP 'pid=\K[0-9]+' | sort -u); do kill "$p"; done
+  Stop the agent:                 pkill -f 'veil_agent[.]py'
+  Stop the legit VNC:             vncserver -kill :2
+  Stop the hidden server (by PID):
+        for p in $(ss -tlnp | grep ':45001\b' | grep -oP 'pid=\K[0-9]+' | sort -u); do kill "$p"; done
+
+  (Prefer killing by PID from `ss`; `pkill -f <name>` can match the shell running
+   the command and kill it too.)
+
+
+--------------------------------------------------------------------------------
+9. SECURITY NOTES
+--------------------------------------------------------------------------------
+  - This is an isolated VirtualBox lab. Do NOT port-forward or expose 5900, 5901,
+    45001, or the agent's WebSocket beyond the internal host-only network.
+  - The agent WebSocket is plaintext (ws://) with no authentication — lab only.
+  - The healer only kills after you type "y" (human-in-the-loop).
+  - "labpass1" is a throwaway lab credential; do not reuse it anywhere real.
+  - detector/webhook_config.json contains your Telegram bot token — treat it as a
+    secret and do not commit or share it.
+================================================================================

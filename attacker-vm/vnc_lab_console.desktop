@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VNC Lab Console
+Comment=Attacker demo console — select and run the VNC lab demo tools
+Exec=/home/kali/vnc-project/vnc_lab_console
+Path=/home/kali/vnc-project
+Icon=utilities-terminal
+Terminal=false
+Categories=Network;
+StartupNotify=true

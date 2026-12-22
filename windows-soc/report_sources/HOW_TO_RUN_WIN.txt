@@ -1,0 +1,498 @@
+================================================================================
+HOW TO RUN — VEIL on WINDOWS
+(V.E.I.L. — VNC Endpoint Invariant Logic · Windows SOC host side)
+Step-by-step guide to running the project on this Windows machine
+================================================================================
+
+This guide is for the WINDOWS host (the SOC console). The Ubuntu VM side is
+summarised in section 4.1; its own full, authoritative guide is HOW_TO_RUN.txt
+inside the extracted vnc-project folder in the shared directory.
+
+Verified on: 2026-11-10
+Project root: D:\VNC_Project_Documentation\VM running files\AI
+
+
+--------------------------------------------------------------------------------
+0. WHAT YOU NEED (prerequisites)
+--------------------------------------------------------------------------------
+  - Windows 11 (tested) with an NVIDIA GPU (RTX 5060 Laptop, 8 GB) for live AI.
+    The dashboard itself runs without a GPU; only live model inference needs it.
+  - The project folder exactly as it is:
+        app.py                dashboard (Streamlit)
+        app_launcher.py       desktop window wrapper (builds VEIL_SOC_App.exe)
+        launcher.py           older console launcher (opens the browser)
+        ws_handler.py         WebSocket server for the Ubuntu agent (port 8765)
+        lab_data.py           reads/verifies VM evidence files
+        mentor_brain.py       local Qwen2.5-3B AI mentor
+        telegram_alerts.py    HIGH-severity alerts
+        setup_telegram.py     one-shot Telegram credential setup + test message
+        run_inference.py      fine-tuned Llama-3.2-1B detector (JSON verdict)
+        .venv\                Python 3.12 environment with every dependency
+        models\qwen2.5-3b-instruct\   local mentor weights
+        results\              detector LoRA adapter (Llama-3.2-1B)
+        findings_mock.jsonl   sample findings used when no VM data exists
+        report_content_defend.txt  factual content pack for the final report
+        logo.png, alarm.wav, .streamlit\config.toml
+
+  - Do NOT move the exe away from this folder. VEIL_SOC_App.exe is a thin
+    launcher: it calls .venv\Scripts\python.exe and app.py sitting next to it.
+
+  Sanity check (any terminal, from the project root):
+        .venv\Scripts\python.exe -V
+        -> Python 3.12.10
+
+        .venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+        -> 2.11.0+cu128 True
+
+
+--------------------------------------------------------------------------------
+0.1 CURRENT STATE ON THIS MACHINE (already configured)
+--------------------------------------------------------------------------------
+  Everything below was set up and tested on 2026-11-10 — starting the app opens
+  on real data with no further configuration.
+
+    Telegram      configured: bot @veil_soc_alerts_bot, chat 9047703862.
+                  Credentials are in .streamlit\secrets.toml and a test
+                  message was delivered.
+    Lab evidence  D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project
+                  (extracted from "Def vnc-project.zip" copied off the VM).
+                  All 8 artifacts found; detector\findings.jsonl has 15 records.
+    Lab path      VEIL_LAB_DIR is set at User scope to that folder.
+    Dashboard     With the evidence loaded: TOTAL ALERTS 15, HIGH 15,
+                  Check A 15, "Log integrity verified · 15 record(s)",
+                  AI STATUS Online, 0 exceptions.
+    Report pack   report_content_defend.txt - full break-down of both trees,
+                  for writing the final report.
+
+  The VM project was unpacked one level down, so the shared-folder ROOT has no
+  evidence artifacts. Point the lab folder at the nested ...\vnc-project folder,
+  not at D:\Ubuntu\Ubuntu Shared Folder itself.
+
+
+--------------------------------------------------------------------------------
+1. QUICK START (fastest path)
+--------------------------------------------------------------------------------
+  OPTION A — Double-click the desktop app (recommended)
+    1. Open the folder
+       D:\VNC_Project_Documentation\VM running files\AI
+    2. Double-click  VEIL_SOC_App.exe
+       (or the smaller VEIL_SOC_App_slim.exe — same behaviour, smaller file)
+    3. A native window titled "VEIL SOC Dashboard" (1280x800) opens after
+       roughly 2-5 seconds.
+    4. Close the window to stop the dashboard. The Streamlit child process is
+       shut down with it.
+
+    What happens behind the scenes:
+      - the launcher picks a free port starting at 8501 (8501-8550)
+      - it starts  .venv\Scripts\python.exe -m streamlit run app.py
+      - it waits for the health check, then shows the page in a pywebview window
+      - its own log:   veil_launcher.log
+      - app log:       veil_streamlit.log
+
+  OPTION B — Run the same desktop launcher from source
+        cd "D:\VNC_Project_Documentation\VM running files\AI"
+        .venv\Scripts\python.exe app_launcher.py
+
+    Use this while developing: it runs Streamlit in-process, so tracebacks
+    appear in your terminal immediately.
+
+  OPTION C — Plain browser (no native window)
+        cd "D:\VNC_Project_Documentation\VM running files\AI"
+        .venv\Scripts\python.exe -m streamlit run app.py
+
+    Then open http://localhost:8501 in a browser.
+    (launcher.py does the same thing and opens the browser for you:
+        .venv\Scripts\python.exe launcher.py )
+
+  NOTE: launching the desktop app from a script/automation console can close
+  the window as soon as that console exits. Double-clicking in Explorer, or
+  running it in a normal terminal you keep open, is the intended use.
+
+
+--------------------------------------------------------------------------------
+2. FIRST LOOK — what the five pages do
+--------------------------------------------------------------------------------
+  Dashboard
+      Metric cards (total alerts, HIGH count, AI status), the per-check strip
+      (Check A kernel-thread masquerade, Check B VNC port, Check D file
+      integrity), the findings feed with hash-chain verification, and the
+      AI triage panel: pick a finding -> "Run AI Analysis".
+
+  AI Mentor
+      Chat with the local Qwen2.5-3B-Instruct model. First message loads the
+      model (~20 s load, ~6.2 GB VRAM). Ask about any finding or VNC security
+      question. Works offline; nothing leaves the machine.
+
+  Honeypot
+      Parses and displays honeypot.log from the lab folder (connections to the
+      fake VNC server on 5900).
+
+  Remediation
+      Reads response.log / test-log.md / veil_agent.log, shows what the
+      automated response did, and the remediation runbook. If no evidence
+      files are present it says so instead of failing.
+
+  AI Settings
+      - Toggle "Run live model (GPU)" -> "Run AI Analysis" then calls
+        run_inference.py with the fine-tuned Llama-3.2-1B adapter instead of
+        the simulated verdict. Subprocess timeout is 600 s.
+      - "Lab data folder" text box + an artifact table (found / missing).
+      - Telegram status + the "alert on HIGH findings" toggle.
+
+  Sidebar (always visible)
+      Remote Endpoint: agent online/offline, "Test Connection",
+      "Run Remote Scan", "Fetch Live Logs" (see section 4).
+
+
+--------------------------------------------------------------------------------
+3. WHERE THE DATA COMES FROM
+--------------------------------------------------------------------------------
+  The dashboard resolves its findings in this order:
+
+    1. Remote scan results in the current session (sidebar buttons) — highest
+       priority, they override everything else until you press "Clear Remote
+       Data".
+    2. <lab folder>\detector\findings.jsonl   (canonical VM location)
+    3. <lab folder>\findings.jsonl            (flat copy is also accepted)
+    4. .\findings.jsonl                       (copy in the project root)
+    5. .\findings_mock.jsonl                  (default demo data — 2 findings)
+
+  Default lab folder:
+        D:\Ubuntu\Ubuntu Shared Folder
+  On this machine VEIL_LAB_DIR is set (User scope) to the extracted VM project:
+        D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project
+  Change it in  AI Settings -> "Lab data folder", or set an env var before
+  launching:
+        set VEIL_LAB_DIR=D:\path\to\evidence
+  Remove the stored one with:
+        powershell -Command "[Environment]::SetEnvironmentVariable('VEIL_LAB_DIR',$null,'User')"
+
+  Evidence files the app looks for in the lab folder:
+        detector\findings.jsonl (or findings.jsonl at the root), honeypot.log,
+        response.log, veil_agent.log, test-log.md, detector\webhook_config.json,
+        detector\allowlist.json, detector\fim_baseline.json
+
+  Files may be missing — the pages degrade gracefully and the AI Settings
+  table shows exactly which artifacts are "found" vs "missing". On this machine
+  the result is 8/8 found (section 0.1).
+
+
+--------------------------------------------------------------------------------
+4. CONNECTING THE UBUNTU VM (remote endpoint)
+--------------------------------------------------------------------------------
+  The host listens on TCP 8765 (all interfaces) for the VM's veil_agent.py.
+
+  1. Start the dashboard on Windows (any option in section 1). Confirm the
+     sidebar says "listening on 0.0.0.0:8765". That server starts on the
+     first page render, so open the dashboard once.
+
+  2. Find the Windows IP the VM can reach:
+        - VirtualBox host-only adapter: 192.168.56.1
+        - Wi-Fi (what the VM usually needs if it is not on host-only): run
+          ipconfig and read the Wi-Fi IPv4 address (it is DHCP, e.g.
+          10.145.97.125 — it changes between networks)
+     The dashboard shows this hint under the Remote Endpoint panel.
+
+  3. Allow inbound 8765. The existing firewall rules cover the SYSTEM Python
+     only, not .venv\Scripts\python.exe, so a remote VM may be blocked. In an
+     ADMIN PowerShell / cmd:
+        netsh advfirewall firewall add rule name="VEIL 8765" ^
+          dir=in action=allow protocol=TCP localport=8765
+     Remove later with:
+        netsh advfirewall firewall delete rule name="VEIL 8765"
+
+  4. On the Ubuntu VM, point the agent at that IP:
+        python3 veil_agent.py        (it prompts for the Windows IP)
+     or  ./run_all.sh 192.168.56.1
+
+  5. Back on Windows: the sidebar turns to "Agent Online". Use
+        Test Connection   -> ping/pong round trip
+        Run Remote Scan   -> asks the agent for findings; result replaces the
+                             local feed for this session
+        Fetch Live Logs   -> pulls recent agent log lines
+        Clear Remote Data -> back to local/mock findings
+
+  Protocol (for reference / custom agents):
+     agent -> host:  {"type":"hello","hostname":"...","os":"..."}
+                     {"findings":[...]}  or  {"type":"findings","data":[...]}
+                     {"logs":"line1\nline2"} or raw JSONL findings text
+     host -> agent:  "scan" | "logs"   (plain text commands)
+
+
+--------------------------------------------------------------------------------
+4.1 UBUNTU VM SIDE — the steps that produce the evidence
+--------------------------------------------------------------------------------
+  This Windows guide only consumes the VM's output. Re-run the VM side when the
+  lab VM has rebooted, when you want fresh evidence, or for a live demo.
+  Everything below runs ON THE UBUNTU VM, in ~/vnc-project.
+
+  Prerequisites (once per VM):
+        sudo apt install tigervnc-standalone-server tigervnc-common xfce4 dbus-x11
+        sudo apt install python3-websockets
+        VNC password file ~/.config/tigervnc/passwd   (lab password: labpass1)
+        hidden binary /usr/local/bin/kworker          (a copy of /usr/bin/Xtigervnc)
+
+  STEP 1 — start the lab (legit 5901 + hidden 45001)
+        bash demo_setup.sh
+    Stops any old :2 / :5 servers, starts both, renders an XFCE desktop on :5,
+    and probes both framebuffers. Safe to re-run at any time.
+
+  STEP 2 — confirm the listeners
+        ss -tlnp | grep -E ':(5900|5901|45001)\b'
+    Expect 5901 (Xtigervnc, legit) and 45001 (kworker, hidden).
+
+  STEP 3 — run the detector
+        python3 detector/detect.py
+    Prints the VEIL banner, then a JSON line with "check": "A",
+    "severity": "HIGH", "process_name": "kworker", "port": 45001, and appends it
+    to detector/findings.jsonl. A HIGH finding also sends a Telegram alert when
+    detector/webhook_config.json holds a valid pair.
+
+  STEP 4 — verify the hash chain
+        python3 detector/verify_log.py
+    Expect: [SUCCESS] Log integrity verified. N records checked.
+
+  STEP 5 — honeypot (optional deception layer)
+        python3 detector/honeypot.py
+    Listens on 0.0.0.0:5900 and asks for the attacker VM IP (blank to skip).
+    From the attacker box:   vncviewer <vm-ip>::5900
+
+  STEP 6 — remediate the latest finding (human-in-the-loop)
+        python3 detector/healer.py
+    Prints the finding, then asks:
+        [?] Execute automated remediation (SIGKILL)? [y/N]
+    "y" kills the Check A process and appends the outcome to response.log.
+
+  STEP 7 — start the outbound agent (what the Windows sidebar talks to)
+        python3 veil_agent.py <windows_ip>
+    or run the whole pipeline in one go:
+        ./run_all.sh <windows_ip>
+    The agent accepts exactly three commands: ping -> pong,
+    scan -> runs detect.py and returns findings, logs -> last 30 lines of
+    test-log.md. It reconnects every 5 s if the dashboard is not up yet.
+
+  STEP 8 — prove the hidden desktop is not black (optional)
+        python3 rfb_probe.py 127.0.0.1 5901 labpass1
+        python3 rfb_probe.py 127.0.0.1 45001 labpass1
+    Expect NON-BLACK with a non-zero byte count for each.
+
+  WHERE THE EVIDENCE LANDS (copy these across afterwards)
+        detector/findings.jsonl        hash-chained findings  <- the key file
+        detector/allowlist.json        known-good ports/binaries
+        detector/fim_baseline.json     file-integrity baseline
+        detector/webhook_config.json   Telegram bot_token + chat_id
+        honeypot.log, response.log, veil_agent.log, test-log.md
+    Copy them into the dashboard's lab folder, KEEPING detector\ as a
+    subfolder:
+        D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project\
+    then check AI Settings shows 8/8 artifacts.
+
+  REFRESHING THE DASHBOARD'S COPY
+    The dashboard reads a snapshot on disk, not a live mount. After new VM runs,
+    copy the folder/files across again (re-zipping is fine) and restart the
+    dashboard. The lab folder must be the one that CONTAINS
+    detector\findings.jsonl — not the shared-folder root.
+
+  STOP / RESTART ON THE VM
+        bash demo_setup.sh        restart both VNC servers
+        vncserver -kill :2        stop the legit server only
+    To stop the honeypot, the agent, or the hidden server, follow section 8 of
+    the VM's own HOW_TO_RUN.txt — it gives the exact PID-based commands. Kill by
+    PID read from `ss`; a name-based match can take your own shell with it.
+
+  SECURITY: keep this on the isolated host-only network. Never port-forward
+  5900/5901/45001 or 8765. The agent socket is plaintext ws:// with no auth.
+
+
+--------------------------------------------------------------------------------
+5. AI COMPONENTS — how to use them
+--------------------------------------------------------------------------------
+  A) AI Mentor (Qwen2.5-3B, local)
+     - Page: AI Mentor
+     - Loads models\qwen2.5-3b-instruct in bf16 (~6.2 GB VRAM). If the GPU is
+       too tight it falls back to 4-bit NF4 (~1.8 GB) automatically.
+     - Works completely offline.
+
+  B) Detector verdict (fine-tuned Llama-3.2-1B + LoRA in .\results)
+     - Page: Dashboard -> select a finding -> "Run AI Analysis"
+     - Turn on  AI Settings -> "Run live model (GPU)"  for the real model;
+       otherwise a deterministic simulated verdict is shown (demo-safe).
+     - Same model from a terminal:
+           .venv\Scripts\python.exe run_inference.py "{\"check\":\"A\",\"process_name\":\"kworker\",\"port\":45001,\"evidence\":\"kernel thread holding a listening socket\"}"
+       Output: a JSON object with explanation, proposed_rule, mitre_tag.
+     - First call takes ~60-100 s (loads base model + adapter, then generates).
+
+  C) Telegram alerts (optional)
+     - Page: AI Settings -> Telegram Alerts
+     - Fastest setup: run the helper, which verifies the token with Telegram,
+       writes the config, and sends one test message:
+           .venv\Scripts\python.exe setup_telegram.py
+       It prompts for the token with hidden input (nothing is echoed).
+       Reuse the pair the Ubuntu VM already uses:
+           .venv\Scripts\python.exe setup_telegram.py --from "D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project\detector\webhook_config.json"
+       (the VM's file already uses the same bot_token / chat_id keys)
+       Add --json to write telegram_config.json instead of .streamlit\secrets.toml.
+       This has ALREADY been done on this machine (section 0.1) — run it again
+       only if you rotate the bot token.
+     - Or configure by hand, either env vars:
+           set VEIL_TELEGRAM_BOT_TOKEN=123456:ABC...
+           set VEIL_TELEGRAM_CHAT_ID=123456789
+       or create  .streamlit\secrets.toml :
+           [telegram]
+           bot_token = "<token from @BotFather>"
+           chat_id = "<your chat id>"
+       or create  telegram_config.json  in the project root / lab folder:
+           {"bot_token": "...", "chat_id": "..."}
+     - Precedence: env vars -> .streamlit\secrets.toml -> telegram_config.json
+       (project root, then lab folder). First complete pair wins.
+     - Enable "Send Telegram alerts for HIGH findings on remote scan".
+       Each new HIGH finding is sent once; repeated scans of unchanged
+       evidence stay silent (state is kept on disk).
+
+
+--------------------------------------------------------------------------------
+6. RETRAINING / REGENERATING ASSETS (optional)
+--------------------------------------------------------------------------------
+  All of these run with the project venv and write into the project folder.
+  They ignore --help and start working immediately, so only run them on
+  purpose.
+
+    .venv\Scripts\python.exe prepare_dataset.py
+        Rebuilds dataset.json for the detector (writes 1000 examples).
+
+    .venv\Scripts\python.exe train_finetune.py
+        QLoRA fine-tune of Llama-3.2-1B -> results\ (uses the GPU).
+
+    .venv\Scripts\python.exe expand_mentor_dataset.py
+        Rebuilds mentor_dataset.json (207 examples).
+
+    .venv\Scripts\python.exe train_mentor_7b.py
+        LoRA fine-tune of Qwen2.5-7B -> results-mentor-7b\.
+        Resumes from results-mentor-7b\checkpoint-* only if one exists,
+        otherwise starts fresh.
+
+    .venv\Scripts\python.exe generate_audio.py
+        Regenerates alarm.wav (2 s, 44.1 kHz mono).
+
+  Reinstalling dependencies:
+        .venv\Scripts\python.exe -m pip install -r requirements.txt
+  torch must stay a CUDA build (2.11.0+cu128 here); requirements.txt is
+  version-agnostic on purpose.
+
+
+--------------------------------------------------------------------------------
+7. REBUILDING THE EXE (only if you change app_launcher.py)
+--------------------------------------------------------------------------------
+        cd "D:\VNC_Project_Documentation\VM running files\AI"
+        .venv\Scripts\python.exe -m pip install pyinstaller
+        .venv\Scripts\python.exe -m PyInstaller --onefile --name VEIL_SOC_App app_launcher.py
+
+  Output: dist\VEIL_SOC_App.exe and a copy in the project root. Keep it next
+  to app.py and .venv — it is not a self-contained bundle.
+
+
+--------------------------------------------------------------------------------
+8. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+  Window opens then closes immediately / nothing appears
+      Read veil_launcher.log. If it says "Could not find .venv\Scripts\
+      python.exe", the exe was moved away from the project folder.
+
+  "Port 8501 already in use"
+      Harmless: the launcher walks 8501-8550 and uses the next free port.
+      Another Streamlit instance may still be running — close it (Ctrl+C in
+      its console, or kill the python.exe owning the port):
+          netstat -ano | findstr :8501
+          taskkill /F /PID <pid>
+
+  "WebSocket server could not bind: Port 8765 unavailable"
+      A previous dashboard instance still holds 8765. Close all VEIL windows
+      (or kill the owning process) and reopen. The rest of the dashboard keeps
+      working without the remote endpoint.
+
+  AI analysis is slow or fails
+      Live inference needs the local model cache
+      (C:\Users\<you>\.cache\huggingface\hub\models--meta-llama--Llama-3.2-1B-Instruct)
+      and a CUDA GPU. With the toggle off you get the simulated verdict.
+      run_inference.py also prints a warning when the output JSON is missing
+      keys, rather than crashing.
+
+  Mentor page shows a GPU/memory error
+      Something else is using the 8 GB VRAM (a training run, another model).
+      Close it; mentor_brain then falls back to 4-bit NF4.
+
+  Remediation / Honeypot pages are empty
+      Almost always a wrong lab folder. It must be
+      D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project — the folder
+      that CONTAINS detector\findings.jsonl. Pointing at the shared-folder root
+      finds 0 artifacts. Check the found/missing table in AI Settings; copy
+      fresh evidence off the VM if artifacts are genuinely absent.
+
+  Telegram toggle is greyed out
+      Credentials were not found. They are already present on this machine
+      (section 0.1); if the toggle regresses, restart the app and re-run:
+          .venv\Scripts\python.exe setup_telegram.py --from "D:\Ubuntu\Ubuntu Shared Folder\Def vnc-project\vnc-project\detector\webhook_config.json"
+      Env vars VEIL_TELEGRAM_BOT_TOKEN + VEIL_TELEGRAM_CHAT_ID also work.
+
+  VM cannot reach the host
+      Allow inbound 8765 (section 4), use the VM-reachable IP (192.168.56.1
+      for VirtualBox host-only, otherwise the Wi-Fi IP), and check that the
+      VM can ping the Windows host.
+
+  Logs to read, in order
+      veil_launcher.log     launcher decisions, port, start/stop
+      veil_streamlit.log    Streamlit + WebSocket server messages, tracebacks
+
+
+--------------------------------------------------------------------------------
+9. WHAT WAS VERIFIED ON 2026-11-10
+--------------------------------------------------------------------------------
+  - Every Python file compiles (compileall, 0 errors).
+  - All dependencies present in .venv (Python 3.12.10, torch 2.11.0+cu128,
+    streamlit 1.66.1, transformers 5.20.1, peft, trl, bitsandbytes, websockets,
+    pywebview, pandas, pyinstaller).
+  - Streamlit AppTest: all five pages render with 0 exceptions — in mock mode
+    AND with the real VM evidence loaded.
+  - VEIL_SOC_App.exe (86 MB) and VEIL_SOC_App_slim.exe (12 MB): both start,
+    serve http://127.0.0.1:8501 (HTTP 200) and bind ws://0.0.0.0:8765.
+  - app_launcher.py from source: same result.
+  - Dashboard HTTP 200 + /_stcore/health "ok"; page renders the findings feed
+    and hash-chain check with no stException.
+  - Real evidence: lab_data finds 8/8 artifacts, the hash chain verifies with
+    15 records starting at GENESIS, and 12 honeypot events plus 2 response.log
+    entries parse.
+  - Live dashboard on that evidence: TOTAL ALERTS 15, HIGH 15, Check A 15,
+    "Reading from findings.jsonl (live detector output)",
+    "Log integrity verified · 15 record(s)", AI STATUS Online, 0 exceptions.
+  - WebSocket: a simulated agent connected to 8765, sent hello + findings +
+    logs, and the server ingested them and logged the connection.
+  - ws_handler.normalise_findings / normalise_logs parse both wrapped and raw
+    payload shapes.
+  - AI Mentor: loaded Qwen2.5-3B and returned a real answer about kernel-thread
+    masquerading (not a fallback).
+  - run_inference.py: returned a valid JSON verdict
+    (mitre_tag "T1036, T1219") for a Check A finding.
+  - Telegram: getMe resolved @veil_soc_alerts_bot, the test message was
+    delivered, and the app reports configured=True from .streamlit\secrets.toml.
+  - Fixes applied:
+      * lab_data.py + app.py now accept detector\findings.jsonl (the VM's
+        canonical path). Before this the dashboard silently fell back to the
+        2 mock findings while reporting only 7/8 artifacts.
+      * train_mentor_7b.py used to crash on a fresh run with "Can't find a
+        valid checkpoint"; it now resumes only when a checkpoint exists.
+
+  Scope of this verification — stated honestly:
+      Everything above ran on THIS Windows host. The VM scripts
+      (demo_setup.sh, detect.py, verify_log.py, honeypot.py, healer.py,
+      veil_agent.py, rfb_probe.py) were read line by line and their OUTPUT was
+      verified by parsing it (findings, honeypot events, remediation results,
+      JSON configs), but they were not executed here — this machine is the
+      Windows host, not the Ubuntu VM. Point-to-point agreement between the VM's
+      own HOW_TO_RUN.txt and its code was checked: evidence paths
+      (detector/findings.jsonl vs ~/vnc-project/*.log), the Telegram config keys,
+      the three agent commands, and the healer's confirmation behaviour all
+      match.
+
+================================================================================
+End of guide.
+================================================================================

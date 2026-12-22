@@ -1,0 +1,2 @@
+{"timestamp": "2026-10-29T10:00:00Z", "check": "A", "severity": "HIGH", "pid": 10175, "process_name": "kworker", "port": 45001, "evidence": "Kernel thread owns socket", "previous_hash": "GENESIS"}
+{"timestamp": "2026-10-29T10:05:12Z", "check": "B", "severity": "MEDIUM", "pid": 2901, "process_name": "nginx", "port": 8080, "evidence": "Unexpected listening service on non-standard port", "previous_hash": "59b84d0c669fe06b7f60bb90f7a69d64a2d4cb7efb58fc9746d58f1b56ebddfe"}
