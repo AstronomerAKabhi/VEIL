@@ -1,0 +1,56 @@
+2026-11-19 14:15:27,255 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-11-19 14:15:27,256 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-11-19 14:15:27,301 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-11-19 14:15:27,414 INFO    veil.launcher: Streamlit child process started (pid 11708) on port 8501; its output goes to veil_streamlit.log.
+2026-11-19 14:15:31,854 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-11-19 14:28:23,978 INFO    veil.launcher: Window closed — shutting down.
+2026-11-19 14:28:23,981 INFO    veil.launcher: Streamlit child process stopped.
+2026-11-19 15:22:39,144 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-11-19 15:22:39,145 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-11-19 15:22:39,223 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-11-19 15:22:39,350 INFO    veil.launcher: Streamlit child process started (pid 18152) on port 8501; its output goes to veil_streamlit.log.
+2026-11-19 15:22:41,800 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-11-19 15:30:07,018 INFO    veil.launcher: Window closed — shutting down.
+2026-11-19 15:30:07,034 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 19:17:41,051 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 19:17:41,053 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 19:17:41,101 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 19:17:41,241 INFO    veil.launcher: Streamlit child process started (pid 28340) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 19:17:46,067 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 19:44:58,916 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 19:44:58,922 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 20:19:30,101 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 20:19:30,102 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 20:19:30,149 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 20:19:30,281 INFO    veil.launcher: Streamlit child process started (pid 15760) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 20:19:34,585 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 20:22:58,577 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 20:22:58,579 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 20:49:50,381 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 20:49:50,382 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 20:49:50,427 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 20:49:50,507 INFO    veil.launcher: Streamlit child process started (pid 18680) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 20:49:52,928 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 20:52:07,871 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 20:52:07,873 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 21:22:14,843 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 21:22:14,844 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 21:22:14,883 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 21:22:14,959 INFO    veil.launcher: Streamlit child process started (pid 14752) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 21:22:16,888 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 21:36:07,535 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 21:36:07,540 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 21:52:06,299 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 21:52:06,301 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 21:52:06,337 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 21:52:06,399 INFO    veil.launcher: Streamlit child process started (pid 21548) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 21:52:08,330 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 22:11:59,519 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 22:11:59,526 INFO    veil.launcher: Streamlit child process stopped.
+2026-12-22 22:20:13,654 INFO    veil.launcher: VEIL SOC launcher starting (frozen=True, base=D:\VNC_Project_Documentation\VM running files\AI)
+2026-12-22 22:20:13,656 INFO    veil.launcher: Console shared with another process — leaving it visible.
+2026-12-22 22:20:13,694 INFO    veil.launcher: Dashboard URL: http://localhost:8501
+2026-12-22 22:20:13,760 INFO    veil.launcher: Streamlit child process started (pid 20328) on port 8501; its output goes to veil_streamlit.log.
+2026-12-22 22:20:15,793 INFO    veil.launcher: Dashboard loaded: http://localhost:8501
+2026-12-22 22:34:24,295 INFO    veil.launcher: Window closed — shutting down.
+2026-12-22 22:34:24,298 INFO    veil.launcher: Streamlit child process stopped.

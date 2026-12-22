@@ -1,35 +1,17 @@
-# --- secrets ---
-.streamlit/secrets.toml
-webhook_config.json
-telegram_state.json
-.env
+# --- only large model weights and environments are excluded from this repo ---
+# LLM base models (20 GB) - see README for which models to download
+models/
+huggingface/
+*.gguf
 
-# --- python ---
-__pycache__/
-*.pyc
+# Python virtual environment
 .venv/
 venv/
 
-# --- ML models / weights (not tracked, see README) ---
-models/
-results/
-results-mentor-7b/
-huggingface/
-*.safetensors
-*.bin
-*.gguf
-*.pt
-*.pth
-*.onnx
+# caches
+__pycache__/
 
-# --- build artifacts ---
-VEIL_SOC_App.exe
-VEIL_SOC_App.spec
-*.spec
-build/
-dist/
-attacker-vm/vnc_lab_console
-
-# --- logs / runtime state ---
-*.log
-*.tmp
+# local secrets (never commit real tokens)
+.streamlit/secrets.toml
+webhook_config.json
+.env
